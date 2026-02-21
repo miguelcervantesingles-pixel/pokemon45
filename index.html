@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pokémon Vocabulary Quest — 5th Grade</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@700;800;900&display=swap');
+
+:root{
+  --red:#e3350d; --yellow:#ffcb05; --blue:#3d7dca;
+  --dark:#003a70; --ok:#43a047; --bad:#e53935;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+
+body{
+  font-family:'Nunito',sans-serif;
+  background:linear-gradient(160deg,#07071a 0%,#0d1b3e 55%,#0a2a5e 100%);
+  min-height:100vh; overflow-x:hidden;
+}
+
+/* BG BALLS */
+#bg{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.bgb{position:absolute;border-radius:50%;animation:riseB linear infinite;opacity:0;overflow:hidden;}
+@keyframes riseB{
+  0%  {transform:translateY(0) rotate(0deg);opacity:0;}
+  7%  {opacity:.15;}93%{opacity:.15;}
+  100%{transform:translateY(-112vh) rotate(400deg);opacity:0;}
+}
+
+/* APP */
+#app{
+  position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;min-height:100vh;padding:16px;
+}
+
+.slide{display:none;flex-direction:column;align-items:center;width:100%;max-width:960px;}
+.slide.active{display:flex;animation:fadeUp .45s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
+
+.card{
+  background:linear-gradient(155deg,rgba(255,255,255,.97),rgba(235,245,255,.97));
+  border-radius:30px;padding:32px 38px;width:100%;text-align:center;
+  box-shadow:0 28px 70px rgba(0,0,0,.6),0 0 0 4px var(--yellow),0 0 0 8px var(--red);
+}
+
+/* TITLE */
+.badge{display:inline-block;background:linear-gradient(135deg,var(--red),#ff6b35);
+  color:#fff;border-radius:60px;padding:6px 22px;
+  font-family:'Press Start 2P',monospace;font-size:clamp(.4rem,1.1vw,.6rem);
+  letter-spacing:2px;margin-bottom:16px;box-shadow:0 4px 14px rgba(227,53,13,.45);}
+.gtitle{font-family:'Press Start 2P',monospace;font-size:clamp(.95rem,3vw,1.9rem);
+  color:var(--red);text-shadow:3px 3px 0 var(--dark),-1px -1px 0 var(--yellow);
+  line-height:1.65;margin-bottom:6px;}
+.gsub{font-family:'Press Start 2P',monospace;font-size:clamp(.36rem,1vw,.58rem);
+  color:var(--blue);margin-bottom:22px;letter-spacing:1px;}
+.pbhero{width:110px;height:110px;margin:10px auto 20px;animation:spin3 3s linear infinite;display:block;}
+@keyframes spin3{0%{transform:rotateY(0) scale(1);}50%{transform:rotateY(180deg) scale(1.07);}100%{transform:rotateY(360deg) scale(1);}}
+.steps{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:22px;}
+.step{background:var(--dark);color:var(--yellow);border-radius:14px;padding:10px 14px;
+  font-size:.85rem;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.3);min-width:118px;}
+.step span{font-size:1.4rem;display:block;margin-bottom:4px;}
+
+/* PROGRESS */
+#pw{width:100%;max-width:960px;height:13px;border-radius:20px;
+  background:rgba(255,255,255,.13);overflow:hidden;
+  box-shadow:0 0 0 2px var(--yellow);margin-bottom:10px;display:none;}
+#pb{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--yellow),var(--red));transition:width .5s;width:0;}
+#rlbl{font-family:'Press Start 2P',monospace;color:var(--yellow);font-size:.58rem;margin-bottom:6px;}
+
+/* BANNERS */
+.banner{display:inline-block;font-family:'Press Start 2P',monospace;
+  font-size:clamp(.46rem,1.3vw,.7rem);padding:8px 20px;border-radius:30px;margin-bottom:16px;}
+.b-look{background:#1565c0;color:#fff;} .b-mix{background:#6a1b9a;color:#fff;}
+.b-cover{background:#e65100;color:#fff;} .b-pick{background:var(--red);color:#fff;}
+
+/* QUESTION */
+.qbox{background:var(--dark);color:var(--yellow);font-family:'Press Start 2P',monospace;
+  font-size:clamp(.66rem,2.1vw,.98rem);padding:14px 22px;border-radius:14px;margin-bottom:20px;
+  line-height:1.9;display:none;}
+.qbox .hl{color:#fff176;font-size:1.3em;text-shadow:0 0 10px rgba(255,241,118,.7);}
+
+/* ══════════════════════════════════════════════════
+   CARDS ROW — the key wrapper for pokeball overlay
+══════════════════════════════════════════════════ */
+#row{
+  display:flex; gap:22px; justify-content:center;
+  margin-bottom:20px;
+  /* IMPORTANT: position relative, NO overflow hidden */
+  position:relative;
+}
+
+/* VOCAB CARD — NO overflow:hidden */
+.vc{
+  width:172px;
+  border-radius:20px;
+  border:4px solid var(--blue);
+  box-shadow:0 8px 26px rgba(0,0,0,.35);
+  background:#fff;
+  cursor:default;
+  /* position relative so children can use absolute inside */
+  position:relative;
+  flex-shrink:0;
+  transition:border-color .25s,box-shadow .25s;
+  /* NO overflow:hidden — this is critical */
+}
+.vc.clickable{cursor:pointer;}
+.vc.clickable:hover{
+  transform:translateY(-7px) scale(1.06)!important;
+  box-shadow:0 18px 40px rgba(61,125,202,.65),0 0 0 3px var(--yellow)!important;
+}
+.vc.is-correct{border-color:var(--ok)!important;
+  box-shadow:0 0 0 5px var(--ok),0 12px 32px rgba(67,160,71,.5)!important;animation:pop .4s ease;}
+.vc.is-wrong{border-color:var(--bad)!important;
+  box-shadow:0 0 0 5px var(--bad),0 12px 32px rgba(229,57,53,.5)!important;animation:shk .4s ease;}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@keyframes shk{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+
+.vface{width:100%;height:160px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;background:#fff;border-radius:16px;}
+.vface .em{width:110px;height:110px;display:flex;align-items:center;justify-content:center;}
+.vface .em svg{width:100%;height:100%;}
+.vface .wl{font-family:'Press Start 2P',monospace;font-size:.5rem;
+  color:var(--dark);margin-top:4px;padding:0 4px;text-align:center;}
+
+/* ══════════════════════════════════════════════════
+   POKÉBALL — sits as a sibling of .vc inside #row,
+   absolutely positioned relative to #row.
+   This way nothing clips it to a rectangle.
+   It's a perfect circle that floats above the card.
+══════════════════════════════════════════════════ */
+.pball{
+  position:absolute;
+  border-radius:50%;      /* always round */
+  overflow:hidden;        /* clips SVG to circle shape */
+  z-index:20;
+  pointer-events:none;
+  /* start off-screen below */
+  opacity:0;
+  transition:none;
+  box-shadow:
+    inset -6px -6px 16px rgba(0,0,0,.4),
+    inset 3px 3px 10px rgba(255,255,255,.5),
+    0 8px 24px rgba(0,0,0,.5);
+}
+.pball svg{display:block;width:100%;height:100%;}
+
+/* ENTER: ball flies up into position */
+@keyframes ballEnter{
+  from{opacity:0; transform:translateY(120px) scale(.06);}
+  to  {opacity:1; transform:translateY(0)      scale(1);}
+}
+.pball.entering{
+  animation:ballEnter .52s cubic-bezier(.22,1.4,.46,1) forwards;
+}
+
+/* EXIT: ball flies up away */
+@keyframes ballExit{
+  from{opacity:1; transform:translateY(0)       scale(1);}
+  to  {opacity:0; transform:translateY(-150px)  scale(.06);}
+}
+.pball.exiting{
+  animation:ballExit .42s ease forwards;
+}
+
+/* BUTTONS */
+.btn{font-family:'Press Start 2P',monospace;font-size:clamp(.48rem,1.3vw,.76rem);
+  padding:14px 28px;border:none;border-radius:50px;cursor:pointer;
+  text-transform:uppercase;letter-spacing:1px;transition:transform .15s,box-shadow .15s;}
+.btn:hover{transform:translateY(-3px) scale(1.04);}.btn:active{transform:scale(.97);}
+.btn-red  {background:linear-gradient(135deg,var(--red),#ff6b35);color:#fff;box-shadow:0 6px 0 #8b1a00,0 8px 20px rgba(227,53,13,.5);}
+.btn-blue {background:linear-gradient(135deg,var(--blue),#5a9fd4);color:#fff;box-shadow:0 6px 0 #1a4a80,0 8px 20px rgba(61,125,202,.45);margin-top:14px;}
+.btn-gold {background:linear-gradient(135deg,#f9a825,#ffca28);color:#333;box-shadow:0 6px 0 #8c6d00,0 8px 20px rgba(249,168,37,.5);margin-top:12px;}
+.btn-green{background:linear-gradient(135deg,#2e7d32,#66bb6a);color:#fff;box-shadow:0 6px 0 #1b5e20,0 8px 20px rgba(46,125,50,.5);margin-top:12px;}
+
+/* COUNTDOWN */
+#cdw{text-align:center;display:none;margin-bottom:10px;}
+#cdlbl{font-family:'Press Start 2P',monospace;font-size:.6rem;color:var(--yellow);}
+#cdnum{font-family:'Press Start 2P',monospace;font-size:clamp(2.4rem,7vw,3.6rem);
+  color:var(--yellow);text-shadow:0 0 20px rgba(255,203,5,.8);
+  display:block;margin:6px 0;animation:cPop .4s ease;}
+@keyframes cPop{from{transform:scale(1.5);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* TOAST */
+#toast{position:fixed;top:24px;left:50%;
+  transform:translateX(-50%) translateY(-130px);
+  padding:12px 30px;border-radius:50px;
+  font-family:'Press Start 2P',monospace;font-size:.7rem;
+  color:#fff;z-index:999;white-space:nowrap;
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 8px 30px rgba(0,0,0,.4);}
+#toast.show{transform:translateX(-50%) translateY(0);}
+#toast.tok    {background:linear-gradient(135deg,#388e3c,#66bb6a);}
+#toast.towrong{background:linear-gradient(135deg,#c62828,#ef5350);}
+
+/* NAME SLIDE */
+.name-hero{font-size:5rem;margin:10px 0;animation:bob 1s infinite alternate;}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.name-input{width:100%;max-width:420px;padding:16px 20px;border-radius:16px;
+  border:3px solid var(--blue);font-family:'Nunito',sans-serif;font-size:1.2rem;font-weight:800;
+  text-align:center;outline:none;box-shadow:0 4px 16px rgba(61,125,202,.3);margin:16px 0 8px;
+  transition:border-color .2s,box-shadow .2s;}
+.name-input:focus{border-color:var(--yellow);box-shadow:0 4px 20px rgba(255,203,5,.5);}
+
+/* RESULTS */
+.rpct{font-family:'Press Start 2P',monospace;font-size:clamp(2rem,6vw,3.1rem);margin:10px 0;}
+.rpct.pass{color:var(--ok)}.rpct.fail{color:var(--bad)}
+.rmsg{font-size:clamp(.9rem,2.4vw,1.35rem);font-weight:800;color:var(--dark);margin:6px 0 16px;}
+.rbox{background:var(--dark);color:#fff;border-radius:16px;padding:16px 24px;font-size:.95rem;font-weight:700;line-height:2.2;margin:10px 0;}
+.stbl{width:100%;border-collapse:collapse;margin-top:14px;font-size:.88rem;}
+.stbl th{background:var(--dark);color:var(--yellow);padding:8px 10px;font-family:'Press Start 2P',monospace;font-size:.43rem;}
+.stbl td{padding:8px 10px;border-bottom:1px solid #ddd;text-align:center;font-weight:700;}
+.stbl tr:nth-child(even){background:#f5f5f5;}
+.ok-row  td:first-child::before{content:'✅  ';}
+.bad-row td:first-child::before{content:'❌  ';}
+.ok-row  td:last-child{color:var(--ok);}.bad-row td:last-child{color:var(--bad);}
+
+@media print{
+  body{background:#fff!important;}
+  #bg,#toast,.btn,#pw,#rlbl,.slide:not(#s-results){display:none!important;}
+  #s-results{display:flex!important;}
+  .card{box-shadow:none!important;border:2px solid #ccc;}
+  .print-header{display:block!important;}
+}
+.print-header{display:none;margin-bottom:18px;}
+</style>
+</head>
+<body>
+
+<div id="bg"></div>
+<div id="toast"></div>
+
+<div id="app">
+  <div id="rlbl"></div>
+  <div id="pw"><div id="pb"></div></div>
+
+  <!-- TITLE -->
+  <div class="slide active" id="s-title">
+    <div class="card">
+      <div class="badge">⚡ 5th Grade English ⚡</div>
+      <div class="gtitle">Pokémon<br>Vocabulary<br>Quest</div>
+      <div class="gsub">Health &amp; Illness — 17 Rounds</div>
+      <svg class="pbhero" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="47" fill="white" stroke="#222" stroke-width="4"/>
+        <path d="M3 50 A47 47 0 0 1 97 50 Z" fill="#e3350d"/>
+        <rect x="3" y="45.5" width="94" height="9" fill="#222"/>
+        <circle cx="50" cy="50" r="14" fill="white" stroke="#222" stroke-width="4"/>
+        <circle cx="50" cy="50" r="7" fill="#ddd"/>
+        <circle cx="44" cy="44" r="3.5" fill="rgba(255,255,255,.7)"/>
+      </svg>
+      <div class="steps">
+        <div class="step"><span>👀</span>Observa</div>
+        <div class="step"><span>🔀</span>Se mezclan</div>
+        <div class="step"><span>🎱</span>Se cubren</div>
+        <div class="step"><span>❓</span>¡Adivina!</div>
+      </div>
+      <p style="font-size:.9rem;color:#666;font-weight:800;margin-bottom:22px;">17 palabras · 1 ejercicio por concepto · ¡Sin límite de tiempo!</p>
+      <button class="btn btn-red" onclick="startGame()">▶ INICIAR JUEGO</button>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div class="slide" id="s-game">
+    <div class="card">
+      <div id="banner" class="banner b-look">👀 OBSERVA LAS IMÁGENES</div>
+      <div class="qbox" id="qbox"></div>
+      <div id="row"></div>
+      <div id="cdw"><div id="cdlbl">Se mezclan en…</div><span id="cdnum">4</span></div>
+      <button class="btn btn-blue" id="btnNext" style="display:none" onclick="nextRound()">SIGUIENTE ▶</button>
+    </div>
+  </div>
+
+  <!-- NAME -->
+  <div class="slide" id="s-name">
+    <div class="card">
+      <div class="gtitle" style="font-size:1.1rem;margin-bottom:8px;">🏆 ¡JUEGO TERMINADO!</div>
+      <div class="name-hero">🎓</div>
+      <p style="font-size:1.05rem;font-weight:800;color:var(--dark);margin-bottom:4px;">¡Excelente esfuerzo!</p>
+      <p style="font-size:.95rem;color:#555;font-weight:700;margin-bottom:16px;">Escribe tu nombre para generar tu reporte:</p>
+      <input class="name-input" id="nameInput" type="text" placeholder="Tu nombre completo…"
+             maxlength="50" onkeydown="if(event.key==='Enter')submitName()">
+      <div style="font-size:.85rem;color:#888;font-weight:700;margin-bottom:20px;">Presiona Enter o el botón</div>
+      <button class="btn btn-red" onclick="submitName()">📋 VER MI REPORTE ▶</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="slide" id="s-results">
+    <div class="card">
+      <div class="print-header"><strong>Pokémon Vocabulary Quest — Reporte</strong><br><span id="ph-fecha"></span></div>
+      <div class="gtitle" style="font-size:1rem;margin-bottom:4px;">📋 REPORTE DE EVALUACIÓN</div>
+      <div id="r-student" style="font-family:'Press Start 2P',monospace;font-size:.65rem;color:var(--dark);margin:8px 0 4px;"></div>
+      <div id="r-fecha"   style="font-size:.82rem;color:#777;font-weight:700;margin-bottom:12px;"></div>
+      <div id="remoji"    style="font-size:3.8rem;margin:6px 0;"></div>
+      <div class="rpct" id="rpct"></div>
+      <div class="rmsg" id="rmsg"></div>
+      <div class="rbox" id="rbox"></div>
+      <table class="stbl">
+        <thead><tr><th>#</th><th>Concepto</th><th>Resultado</th></tr></thead>
+        <tbody id="stbody"></tbody>
+      </table>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px;">
+        <button class="btn btn-green" onclick="window.print()">🖨️ IMPRIMIR</button>
+        <button class="btn btn-gold"  onclick="restartGame()">🔄 JUGAR DE NUEVO</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─── POKÉBALL SVG ─── */
+const BALL_SVG = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <circle cx="50" cy="50" r="50" fill="white"/>
+  <path d="M0 50 A50 50 0 0 1 100 50 Z" fill="#e3350d"/>
+  <rect x="0" y="44" width="100" height="12" fill="#1a1a1a"/>
+  <circle cx="50" cy="50" r="16" fill="white" stroke="#1a1a1a" stroke-width="5"/>
+  <circle cx="50" cy="50" r="8"  fill="#eeeeee"/>
+  <circle cx="43" cy="43" r="4.5" fill="rgba(255,255,255,.65)"/>
+</svg>`;
+
+/* ─── BACKGROUND BALLS ─── */
+const BCOLS=['#e3350d','#111','#fdd835','#26c6da','#ab47bc','#66bb6a','#ff7043','#5c6bc0'];
+const bgEl=document.getElementById('bg');
+for(let i=0;i<30;i++){
+  const sz=34+Math.random()*58, col=BCOLS[Math.floor(Math.random()*BCOLS.length)];
+  const d=document.createElement('div');
+  d.className='bgb';
+  d.style.cssText=`left:${Math.random()*96}%;bottom:-${sz+10}px;width:${sz}px;height:${sz}px;
+    animation-duration:${11+Math.random()*18}s;animation-delay:${-Math.random()*28}s;
+    filter:blur(${Math.random()*.6}px);`;
+  d.innerHTML=`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:100%;">
+    <circle cx="50" cy="50" r="50" fill="white"/>
+    <path d="M0 50 A50 50 0 0 1 100 50 Z" fill="${col}"/>
+    <rect x="0" y="44" width="100" height="12" fill="#222"/>
+    <circle cx="50" cy="50" r="15" fill="white" stroke="#222" stroke-width="5"/>
+    <circle cx="50" cy="50" r="8" fill="#ddd"/>
+    <circle cx="43" cy="43" r="4" fill="rgba(255,255,255,.55)"/>
+  </svg>`;
+  bgEl.appendChild(d);
+}
+
+/* ─── AUDIO ─── */
+let _ac;
+const AC=()=>{if(!_ac)_ac=new(window.AudioContext||window.webkitAudioContext)();return _ac;};
+function tone(f,type,t,dur,vol=.27){
+  const c=AC(),o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(vol,c.currentTime+t);
+  g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+dur);
+  o.connect(g);g.connect(c.destination);
+  o.start(c.currentTime+t);o.stop(c.currentTime+t+dur+.03);
+}
+const sndIn   =()=>[[300,0],[500,.1],[700,.22]].forEach(([f,t])=>tone(f,'triangle',t,.15,.2));
+const sndTick =()=>tone(1300,'sine',0,.07,.16);
+const sndMix  =()=>{tone(600,'square',0,.08,.18);tone(900,'square',.12,.08,.18);};
+const sndCover=()=>[[340,0],[220,.14],[160,.27]].forEach(([f,t])=>tone(f,'triangle',t,.14,.2));
+const sndOk   =()=>[[523,0],[659,.12],[784,.24],[1047,.38]].forEach(([f,t])=>tone(f,'square',t,.18));
+const sndFail =()=>[[280,0],[220,.16],[175,.32]].forEach(([f,t])=>tone(f,'sawtooth',t,.2));
+const sndWin  =()=>[[523,0],[659,.1],[784,.22],[1047,.38],[1047,.54],[784,.68],[1047,.84]].forEach(([f,t])=>tone(f,'square',t,.22));
+
+/* ─── CONCEPTS ─── */
+// Each concept has an svg property with an inline illustration
+const CONCEPTS=[
+  {word:"headache", label:"Head pain", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- head -->
+      <ellipse cx="60" cy="65" rx="40" ry="45" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- eyes closed in pain -->
+      <path d="M44 60 Q48 56 52 60" stroke="#555" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M68 60 Q72 56 76 60" stroke="#555" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- mouth grimace -->
+      <path d="M48 80 Q60 74 72 80" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- pain lightning bolts on head -->
+      <text x="30" y="30" font-size="18" fill="#e74c3c">⚡</text>
+      <text x="72" y="28" font-size="16" fill="#e74c3c">⚡</text>
+      <!-- sweat drops -->
+      <ellipse cx="22" cy="58" rx="4" ry="6" fill="#85c1e9" opacity=".7"/>
+      <ellipse cx="98" cy="62" rx="4" ry="6" fill="#85c1e9" opacity=".7"/>
+      <!-- hand on head -->
+      <path d="M20 50 Q10 40 18 32 Q26 24 32 34" fill="#FFDAB9" stroke="#c8956c" stroke-width="1.5"/>
+    </svg>`},
+
+  {word:"toothache", label:"Tooth pain", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- face -->
+      <ellipse cx="60" cy="65" rx="40" ry="45" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- sad eyes -->
+      <ellipse cx="47" cy="58" rx="5" ry="6" fill="#555"/>
+      <ellipse cx="73" cy="58" rx="5" ry="6" fill="#555"/>
+      <ellipse cx="48" cy="57" rx="2" ry="2" fill="white"/>
+      <ellipse cx="74" cy="57" rx="2" ry="2" fill="white"/>
+      <!-- cheek swollen red -->
+      <ellipse cx="90" cy="75" rx="18" ry="14" fill="#e74c3c" opacity=".35"/>
+      <!-- hand on cheek -->
+      <path d="M95 65 Q110 70 108 85 Q106 95 95 90 Q88 87 90 78" fill="#FFDAB9" stroke="#c8956c" stroke-width="1.5"/>
+      <!-- open mouth with sore tooth -->
+      <rect x="44" y="78" width="32" height="16" rx="4" fill="#c0392b" opacity=".2"/>
+      <rect x="52" y="80" width="10" height="12" rx="2" fill="white" stroke="#aaa" stroke-width="1"/>
+      <line x1="54" y1="84" x2="60" y2="89" stroke="#e74c3c" stroke-width="2"/>
+      <!-- pain lines -->
+      <line x1="98" y1="55" x2="110" y2="48" stroke="#e74c3c" stroke-width="2"/>
+      <line x1="100" y1="62" x2="114" y2="60" stroke="#e74c3c" stroke-width="2"/>
+      <line x1="98" y1="69" x2="112" y2="72" stroke="#e74c3c" stroke-width="2"/>
+    </svg>`},
+
+  {word:"backache", label:"Back pain", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- person bent over -->
+      <!-- torso -->
+      <rect x="45" y="30" width="26" height="38" rx="8" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- spine highlighted -->
+      <line x1="58" y1="32" x2="58" y2="66" stroke="#e74c3c" stroke-width="3" stroke-dasharray="4,3"/>
+      <!-- head -->
+      <circle cx="58" cy="22" r="16" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- face pained -->
+      <path d="M51 20 Q55 17 59 20" stroke="#555" stroke-width="2" fill="none"/>
+      <path d="M61 20 Q65 17 69 20" stroke="#555" stroke-width="2" fill="none"/>
+      <path d="M52 27 Q58 23 64 27" stroke="#c0392b" stroke-width="1.5" fill="none"/>
+      <!-- bent posture lines -->
+      <path d="M45 68 Q30 80 28 95" stroke="#FFDAB9" stroke-width="12" stroke-linecap="round" fill="none"/>
+      <path d="M71 68 Q75 80 72 95" stroke="#FFDAB9" stroke-width="10" stroke-linecap="round" fill="none"/>
+      <!-- pain stars on back -->
+      <text x="72" y="52" font-size="16" fill="#e74c3c">✸</text>
+      <text x="78" y="62" font-size="13" fill="#e74c3c">✸</text>
+      <!-- hand on back -->
+      <ellipse cx="34" cy="80" rx="10" ry="7" fill="#FFDAB9" stroke="#c8956c" stroke-width="1.5" transform="rotate(-30,34,80)"/>
+    </svg>`},
+
+  {word:"body ache", label:"Body pain", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- full body outline -->
+      <circle cx="60" cy="22" r="16" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <rect x="44" y="36" width="32" height="44" rx="10" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- legs -->
+      <rect x="44" y="77" width="13" height="36" rx="6" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <rect x="63" y="77" width="13" height="36" rx="6" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- pain stars all over body -->
+      <text x="10" y="30" font-size="14" fill="#e74c3c">⚡</text>
+      <text x="88" y="40" font-size="14" fill="#e74c3c">⚡</text>
+      <text x="15" y="65" font-size="14" fill="#e74c3c">⚡</text>
+      <text x="88" y="75" font-size="14" fill="#e74c3c">⚡</text>
+      <text x="42" y="118" font-size="12" fill="#e74c3c">⚡</text>
+      <text x="68" y="120" font-size="12" fill="#e74c3c">⚡</text>
+      <!-- pained face -->
+      <path d="M53 18 Q57 15 61 18" stroke="#555" stroke-width="2" fill="none"/>
+      <path d="M63 18 Q67 15 71 18" stroke="#555" stroke-width="2" fill="none"/>
+      <path d="M54 26 Q60 22 66 26" stroke="#c0392b" stroke-width="1.5" fill="none"/>
+      <!-- red glow overlay -->
+      <ellipse cx="60" cy="58" rx="22" ry="28" fill="#e74c3c" opacity=".08"/>
+    </svg>`},
+
+  {word:"stomach ache", label:"Stomach pain", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- face -->
+      <ellipse cx="60" cy="50" rx="34" ry="36" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- nauseous eyes -->
+      <path d="M44 42 Q48 38 52 42" stroke="#555" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M68 42 Q72 38 76 42" stroke="#555" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- green tinge on cheeks -->
+      <ellipse cx="38" cy="55" rx="10" ry="7" fill="#a9dfbf" opacity=".5"/>
+      <ellipse cx="82" cy="55" rx="10" ry="7" fill="#a9dfbf" opacity=".5"/>
+      <!-- wavy sick mouth -->
+      <path d="M46 62 Q52 68 60 62 Q68 56 74 62" stroke="#27ae60" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- stomach below -->
+      <ellipse cx="60" cy="100" rx="28" ry="22" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- stomach swirl pain -->
+      <path d="M48 100 Q55 90 60 100 Q65 110 72 100" stroke="#e74c3c" stroke-width="2.5" fill="none"/>
+      <!-- hands on stomach -->
+      <ellipse cx="34" cy="100" rx="12" ry="8" fill="#FFDAB9" stroke="#c8956c" stroke-width="1.5" transform="rotate(20,34,100)"/>
+      <ellipse cx="86" cy="100" rx="12" ry="8" fill="#FFDAB9" stroke="#c8956c" stroke-width="1.5" transform="rotate(-20,86,100)"/>
+    </svg>`},
+
+  {word:"cold", label:"Runny nose", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- head -->
+      <ellipse cx="60" cy="62" rx="42" ry="46" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- red nose -->
+      <ellipse cx="60" cy="68" rx="10" ry="8" fill="#e74c3c"/>
+      <!-- runny drip -->
+      <ellipse cx="57" cy="78" rx="4" ry="7" fill="#85c1e9" opacity=".85"/>
+      <ellipse cx="63" cy="80" rx="3" ry="5" fill="#85c1e9" opacity=".7"/>
+      <!-- watery eyes -->
+      <ellipse cx="44" cy="54" rx="7" ry="8" fill="#aed6f1"/>
+      <ellipse cx="76" cy="54" rx="7" ry="8" fill="#aed6f1"/>
+      <ellipse cx="44" cy="54" rx="4" ry="5" fill="#2980b9"/>
+      <ellipse cx="76" cy="54" rx="4" ry="5" fill="#2980b9"/>
+      <!-- tear drops -->
+      <ellipse cx="36" cy="64" rx="3" ry="5" fill="#aed6f1" opacity=".8"/>
+      <ellipse cx="84" cy="64" rx="3" ry="5" fill="#aed6f1" opacity=".8"/>
+      <!-- tissue -->
+      <rect x="42" y="82" width="36" height="22" rx="6" fill="white" stroke="#ddd" stroke-width="1.5"/>
+      <line x1="50" y1="88" x2="70" y2="88" stroke="#ddd" stroke-width="1"/>
+      <!-- snowflakes = cold -->
+      <text x="10" y="25" font-size="14" fill="#aed6f1">❄</text>
+      <text x="90" y="20" font-size="14" fill="#aed6f1">❄</text>
+      <text x="100" y="40" font-size="11" fill="#aed6f1">❄</text>
+    </svg>`},
+
+  {word:"fever", label:"High body temp", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- flushed face -->
+      <ellipse cx="60" cy="62" rx="42" ry="46" fill="#f1948a" stroke="#c0392b" stroke-width="2"/>
+      <!-- rosy cheeks -->
+      <ellipse cx="35" cy="70" rx="12" ry="9" fill="#e74c3c" opacity=".4"/>
+      <ellipse cx="85" cy="70" rx="12" ry="9" fill="#e74c3c" opacity=".4"/>
+      <!-- glassy eyes -->
+      <ellipse cx="44" cy="54" rx="7" ry="8" fill="white"/>
+      <ellipse cx="76" cy="54" rx="7" ry="8" fill="white"/>
+      <ellipse cx="44" cy="55" rx="4" ry="4.5" fill="#8e44ad"/>
+      <ellipse cx="76" cy="55" rx="4" ry="4.5" fill="#8e44ad"/>
+      <!-- sweat -->
+      <ellipse cx="22" cy="50" rx="4" ry="7" fill="#aed6f1" opacity=".7"/>
+      <ellipse cx="98" cy="55" rx="3" ry="6" fill="#aed6f1" opacity=".7"/>
+      <ellipse cx="88" cy="30" rx="3" ry="5" fill="#aed6f1" opacity=".6"/>
+      <!-- thermometer -->
+      <rect x="92" y="20" width="8" height="38" rx="4" fill="white" stroke="#ccc" stroke-width="1.5"/>
+      <rect x="94" y="38" width="4" height="18" rx="2" fill="#e74c3c"/>
+      <circle cx="96" cy="58" r="6" fill="#e74c3c"/>
+      <!-- heat waves -->
+      <path d="M12 30 Q17 25 22 30 Q27 35 32 30" stroke="#e74c3c" stroke-width="2" fill="none" opacity=".6"/>
+      <path d="M12 40 Q17 35 22 40 Q27 45 32 40" stroke="#e74c3c" stroke-width="2" fill="none" opacity=".5"/>
+    </svg>`},
+
+  {word:"flu", label:"Influenza", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- face in bed / mask -->
+      <ellipse cx="60" cy="55" rx="40" ry="42" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- tired eyes half closed -->
+      <ellipse cx="46" cy="46" rx="7" ry="5" fill="white" stroke="#aaa" stroke-width="1"/>
+      <ellipse cx="74" cy="46" rx="7" ry="5" fill="white" stroke="#aaa" stroke-width="1"/>
+      <ellipse cx="46" cy="47" rx="5" ry="2.5" fill="#555"/>
+      <ellipse cx="74" cy="47" rx="5" ry="2.5" fill="#555"/>
+      <!-- face mask -->
+      <rect x="32" y="60" width="56" height="30" rx="8" fill="#85c1e9" stroke="#5dade2" stroke-width="2"/>
+      <line x1="32" y1="70" x2="88" y2="70" stroke="#5dade2" stroke-width="1" opacity=".5"/>
+      <line x1="32" y1="79" x2="88" y2="79" stroke="#5dade2" stroke-width="1" opacity=".5"/>
+      <!-- virus particles -->
+      <circle cx="15" cy="20" r="8" fill="#e74c3c" opacity=".7"/>
+      <line x1="15" y1="10" x2="15" y2="6" stroke="#e74c3c" stroke-width="2"/>
+      <line x1="15" y1="30" x2="15" y2="34" stroke="#e74c3c" stroke-width="2"/>
+      <line x1="5" y1="20" x2="1" y2="20" stroke="#e74c3c" stroke-width="2"/>
+      <line x1="25" y1="20" x2="29" y2="20" stroke="#e74c3c" stroke-width="2"/>
+      <circle cx="100" cy="18" r="6" fill="#8e44ad" opacity=".7"/>
+      <line x1="100" y1="10" x2="100" y2="7" stroke="#8e44ad" stroke-width="2"/>
+      <line x1="100" y1="26" x2="100" y2="29" stroke="#8e44ad" stroke-width="2"/>
+      <line x1="92" y1="18" x2="89" y2="18" stroke="#8e44ad" stroke-width="2"/>
+      <line x1="108" y1="18" x2="111" y2="18" stroke="#8e44ad" stroke-width="2"/>
+      <!-- pillow / blanket -->
+      <ellipse cx="60" cy="108" rx="48" ry="16" fill="#d5e8f5" stroke="#aed6f1" stroke-width="2"/>
+    </svg>`},
+
+  {word:"high temperature", label:"Very hot body", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- big thermometer center stage -->
+      <rect x="50" y="10" width="20" height="80" rx="10" fill="white" stroke="#ccc" stroke-width="2"/>
+      <!-- mercury fill - high! -->
+      <rect x="54" y="22" width="12" height="66" rx="6" fill="#e74c3c"/>
+      <!-- bulb -->
+      <circle cx="60" cy="95" r="16" fill="#e74c3c" stroke="#c0392b" stroke-width="2"/>
+      <!-- temp markings -->
+      <line x1="50" y1="30" x2="44" y2="30" stroke="#888" stroke-width="2"/>
+      <line x1="50" y1="45" x2="44" y2="45" stroke="#888" stroke-width="2"/>
+      <line x1="50" y1="60" x2="44" y2="60" stroke="#888" stroke-width="2"/>
+      <text x="26" y="34" font-size="9" fill="#e74c3c" font-weight="bold">39°</text>
+      <text x="26" y="49" font-size="9" fill="#e74c3c">38°</text>
+      <text x="26" y="64" font-size="9" fill="#888">37°</text>
+      <!-- heat waves -->
+      <path d="M76 30 Q82 25 88 30 Q94 35 100 30" stroke="#e74c3c" stroke-width="2.5" fill="none"/>
+      <path d="M76 45 Q82 40 88 45 Q94 50 100 45" stroke="#e74c3c" stroke-width="2" fill="none" opacity=".7"/>
+      <path d="M76 60 Q82 55 88 60 Q94 65 100 60" stroke="#e74c3c" stroke-width="2" fill="none" opacity=".5"/>
+      <!-- exclamation -->
+      <text x="8" y="60" font-size="28" fill="#e74c3c" font-weight="bold">!</text>
+    </svg>`},
+
+  {word:"medicine", label:"Pills / Tablets", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- medicine bottle -->
+      <rect x="36" y="30" width="48" height="72" rx="10" fill="white" stroke="#2980b9" stroke-width="3"/>
+      <rect x="44" y="18" width="32" height="16" rx="5" fill="#2980b9"/>
+      <!-- label -->
+      <rect x="40" y="50" width="40" height="36" rx="4" fill="#eaf4fb" stroke="#aed6f1" stroke-width="1"/>
+      <text x="52" y="65" font-size="18" fill="#e74c3c">Rx</text>
+      <line x1="44" y1="72" x2="76" y2="72" stroke="#aed6f1" stroke-width="1"/>
+      <line x1="44" y1="79" x2="76" y2="79" stroke="#aed6f1" stroke-width="1"/>
+      <!-- pills spilling out -->
+      <ellipse cx="28" cy="108" rx="11" ry="7" fill="#e74c3c" transform="rotate(-30,28,108)"/>
+      <line x1="28" y1="108" x2="28" y2="108" stroke="white" stroke-width="2"/>
+      <ellipse cx="92" cy="112" rx="11" ry="7" fill="#27ae60" transform="rotate(20,92,112)"/>
+      <ellipse cx="58" cy="118" rx="11" ry="7" fill="#f39c12" transform="rotate(10,58,118)"/>
+      <!-- cross symbol -->
+      <text x="80" y="28" font-size="20" fill="#e74c3c">✚</text>
+    </svg>`},
+
+  {word:"pharmacy", label:"Drug store", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- store building -->
+      <rect x="10" y="50" width="100" height="75" rx="4" fill="#eaf4fb" stroke="#2980b9" stroke-width="2"/>
+      <!-- roof -->
+      <polygon points="5,52 60,15 115,52" fill="#2980b9"/>
+      <!-- green cross sign (pharmacy symbol) -->
+      <rect x="42" y="22" width="36" height="36" rx="6" fill="#27ae60"/>
+      <rect x="52" y="26" width="16" height="28" rx="3" fill="white"/>
+      <rect x="46" y="32" width="28" height="16" rx="3" fill="white"/>
+      <!-- door -->
+      <rect x="46" y="88" width="28" height="37" rx="4" fill="#2980b9" opacity=".3"/>
+      <circle cx="70" cy="108" r="2.5" fill="#2980b9"/>
+      <!-- windows -->
+      <rect x="14" y="62" width="24" height="22" rx="3" fill="#aed6f1" opacity=".7"/>
+      <rect x="82" y="62" width="24" height="22" rx="3" fill="#aed6f1" opacity=".7"/>
+      <!-- Rx sign -->
+      <text x="18" y="78" font-size="14" fill="#e74c3c" font-weight="bold">Rx</text>
+      <text x="86" y="78" font-size="14" fill="#e74c3c" font-weight="bold">Rx</text>
+    </svg>`},
+
+  {word:"lie down", label:"Rest in bed", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- bed frame -->
+      <rect x="5" y="75" width="110" height="44" rx="6" fill="#d5e8f5" stroke="#aed6f1" stroke-width="2"/>
+      <!-- pillow -->
+      <ellipse cx="25" cy="75" rx="20" ry="10" fill="white" stroke="#ddd" stroke-width="2"/>
+      <!-- blanket -->
+      <rect x="5" y="88" width="110" height="31" rx="6" fill="#5dade2" opacity=".5"/>
+      <!-- wavy blanket lines -->
+      <path d="M10 96 Q30 90 50 96 Q70 102 90 96 Q105 91 115 96" stroke="white" stroke-width="1.5" fill="none" opacity=".6"/>
+      <!-- person lying down - head -->
+      <circle cx="25" cy="68" r="14" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- peaceful sleeping face -->
+      <path d="M19 66 Q22 63 25 66" stroke="#555" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M26 66 Q29 63 32 66" stroke="#555" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M20 72 Q25 76 30 72" stroke="#c8956c" stroke-width="1.5" fill="none"/>
+      <!-- Zzz -->
+      <text x="42" y="55" font-size="11" fill="#8e44ad" opacity=".8">Z</text>
+      <text x="52" y="45" font-size="14" fill="#8e44ad" opacity=".9">Z</text>
+      <text x="64" y="33" font-size="17" fill="#8e44ad">Z</text>
+    </svg>`},
+
+  {word:"feel good", label:"Feeling healthy", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- glowing happy face -->
+      <circle cx="60" cy="60" r="46" fill="#f9e79f" stroke="#f1c40f" stroke-width="3"/>
+      <!-- big smile -->
+      <path d="M36 72 Q60 96 84 72" stroke="#c0392b" stroke-width="4" fill="#c0392b" opacity=".15" stroke-linecap="round"/>
+      <path d="M36 72 Q60 96 84 72" stroke="#c0392b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <!-- happy eyes -->
+      <path d="M40 48 Q47 40 54 48" stroke="#555" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <path d="M66 48 Q73 40 80 48" stroke="#555" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <!-- rosy cheeks -->
+      <ellipse cx="36" cy="68" rx="12" ry="8" fill="#f1948a" opacity=".45"/>
+      <ellipse cx="84" cy="68" rx="12" ry="8" fill="#f1948a" opacity=".45"/>
+      <!-- sparkles -->
+      <text x="4"  y="22" font-size="18" fill="#f1c40f">✨</text>
+      <text x="90" y="18" font-size="18" fill="#f1c40f">✨</text>
+      <text x="96" y="90" font-size="14" fill="#f1c40f">✨</text>
+      <!-- health cross -->
+      <text x="4" y="90" font-size="18" fill="#27ae60">✚</text>
+    </svg>`},
+
+  {word:"feel sick", label:"Feeling ill", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- greenish sick face -->
+      <ellipse cx="60" cy="62" rx="42" ry="46" fill="#a9dfbf" stroke="#27ae60" stroke-width="2"/>
+      <!-- X eyes (very sick) -->
+      <line x1="40" y1="50" x2="50" y2="60" stroke="#555" stroke-width="3"/>
+      <line x1="50" y1="50" x2="40" y2="60" stroke="#555" stroke-width="3"/>
+      <line x1="66" y1="50" x2="76" y2="60" stroke="#555" stroke-width="3"/>
+      <line x1="76" y1="50" x2="66" y2="60" stroke="#555" stroke-width="3"/>
+      <!-- nausea wavy mouth -->
+      <path d="M42 76 Q50 84 60 76 Q70 68 78 76" stroke="#c0392b" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <!-- green swirl -->
+      <path d="M60 90 Q72 95 70 108 Q68 118 58 115 Q48 112 50 100 Q52 88 62 88" stroke="#27ae60" stroke-width="2.5" fill="none"/>
+      <!-- sweat drops -->
+      <ellipse cx="20" cy="55" rx="4" ry="7" fill="#aed6f1" opacity=".7"/>
+      <ellipse cx="100" cy="60" rx="4" ry="7" fill="#aed6f1" opacity=".7"/>
+    </svg>`},
+
+  {word:"cough", label:"Coughing", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- face -->
+      <ellipse cx="50" cy="58" rx="36" ry="40" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- squinting cough eyes -->
+      <path d="M32 46 Q38 42 44 46" stroke="#555" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M54 46 Q60 42 66 46" stroke="#555" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- open mouth coughing -->
+      <ellipse cx="50" cy="70" rx="16" ry="12" fill="#c0392b" opacity=".8"/>
+      <ellipse cx="50" cy="70" rx="10" ry="7" fill="#922b21"/>
+      <!-- cough particles -->
+      <circle cx="80" cy="55" r="5" fill="#aed6f1" opacity=".7"/>
+      <circle cx="92" cy="48" r="4" fill="#aed6f1" opacity=".6"/>
+      <circle cx="100" cy="60" r="3" fill="#aed6f1" opacity=".5"/>
+      <circle cx="88" cy="68" r="6" fill="#aed6f1" opacity=".6"/>
+      <circle cx="104" cy="38" r="3" fill="#aed6f1" opacity=".4"/>
+      <!-- sound waves from mouth -->
+      <path d="M68 65 Q78 60 74 70" stroke="#e74c3c" stroke-width="2" fill="none"/>
+      <path d="M72 58 Q86 50 82 64" stroke="#e74c3c" stroke-width="1.5" fill="none" opacity=".6"/>
+      <!-- hand over mouth -->
+      <ellipse cx="50" cy="84" rx="22" ry="10" fill="#FFDAB9" stroke="#c8956c" stroke-width="1.5"/>
+    </svg>`},
+
+  {word:"sore throat", label:"Throat pain", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- face -->
+      <ellipse cx="60" cy="52" rx="38" ry="40" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <!-- pained eyes -->
+      <path d="M42 40 Q47 36 52 40" stroke="#555" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <path d="M66 40 Q71 36 76 40" stroke="#555" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- open mouth showing red throat -->
+      <ellipse cx="60" cy="65" rx="18" ry="14" fill="#c0392b" opacity=".9"/>
+      <!-- tonsils visible -->
+      <ellipse cx="52" cy="68" rx="5" ry="7" fill="#e74c3c"/>
+      <ellipse cx="68" cy="68" rx="5" ry="7" fill="#e74c3c"/>
+      <!-- uvula -->
+      <ellipse cx="60" cy="74" rx="3" ry="5" fill="#c0392b"/>
+      <!-- neck with red throat highlight -->
+      <rect x="46" y="90" width="28" height="32" rx="8" fill="#FFDAB9" stroke="#c8956c" stroke-width="2"/>
+      <ellipse cx="60" cy="106" rx="10" ry="8" fill="#e74c3c" opacity=".3"/>
+      <!-- pain lines on neck -->
+      <line x1="42" y1="98" x2="35" y2="94" stroke="#e74c3c" stroke-width="2"/>
+      <line x1="41" y1="106" x2="33" y2="106" stroke="#e74c3c" stroke-width="2"/>
+      <line x1="42" y1="114" x2="35" y2="118" stroke="#e74c3c" stroke-width="2"/>
+    </svg>`},
+
+  {word:"symptoms", label:"Signs of illness", svg:`
+    <svg viewBox="0 0 120 130" xmlns="http://www.w3.org/2000/svg">
+      <!-- clipboard -->
+      <rect x="15" y="20" width="90" height="105" rx="6" fill="white" stroke="#2980b9" stroke-width="2.5"/>
+      <rect x="40" y="12" width="40" height="16" rx="5" fill="#2980b9"/>
+      <!-- title bar -->
+      <rect x="15" y="20" width="90" height="18" rx="6" fill="#2980b9"/>
+      <text x="35" y="33" font-size="9" fill="white" font-weight="bold">SYMPTOMS</text>
+      <!-- symptom list with icons -->
+      <text x="22" y="58" font-size="13">🤕</text>
+      <text x="40" y="58" font-size="8" fill="#555">Headache</text>
+      <text x="22" y="75" font-size="13">🤧</text>
+      <text x="40" y="75" font-size="8" fill="#555">Runny nose</text>
+      <text x="22" y="92" font-size="13">🌡️</text>
+      <text x="40" y="92" font-size="8" fill="#555">Fever</text>
+      <text x="22" y="109" font-size="13">😮‍💨</text>
+      <text x="40" y="109" font-size="8" fill="#555">Cough</text>
+      <!-- checkboxes -->
+      <rect x="92" y="49" width="9" height="9" rx="2" fill="#e74c3c" opacity=".8"/>
+      <rect x="92" y="66" width="9" height="9" rx="2" fill="#e74c3c" opacity=".8"/>
+      <rect x="92" y="83" width="9" height="9" rx="2" fill="#f39c12" opacity=".8"/>
+      <rect x="92" y="100" width="9" height="9" rx="2" fill="#e74c3c" opacity=".8"/>
+      <!-- pencil -->
+      <rect x="88" y="115" width="6" height="18" rx="2" fill="#f39c12" transform="rotate(-35,91,124)"/>
+      <polygon points="88,115 94,115 91,109" fill="#555" transform="rotate(-35,91,124)"/>
+    </svg>`},
+];
+const TOTAL=CONCEPTS.length;
+
+/* ─── STATE ─── */
+let rounds=[],cur=0,results=[],answered=false,phase='idle',studentName='';
+
+const rnd=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=0|Math.random()*(i+1);[b[i],b[j]]=[b[j],b[i]];}return b;};
+function buildRounds(){
+  const t=rnd([...CONCEPTS]);
+  rounds=t.map(target=>{
+    const o=rnd(CONCEPTS.filter(c=>c.word!==target.word));
+    return{target,opts:rnd([target,o[0],o[1]])};
+  });
+}
+
+const SL={title:document.getElementById('s-title'),game:document.getElementById('s-game'),
+          name:document.getElementById('s-name'),results:document.getElementById('s-results')};
+const showSlide=id=>{Object.values(SL).forEach(s=>s.classList.remove('active'));SL[id].classList.add('active');};
+
+/* ─── START / RESTART ─── */
+function startGame(){
+  buildRounds();cur=0;results=[];studentName='';
+  document.getElementById('pw').style.display='block';
+  showSlide('game');renderRound();
+}
+function restartGame(){
+  document.getElementById('pw').style.display='none';
+  document.getElementById('rlbl').textContent='';
+  showSlide('title');
+}
+
+/* ─── RENDER ROUND ─── */
+function renderRound(){
+  answered=false;phase='show';
+  const r=rounds[cur];
+  document.getElementById('rlbl').textContent=`Ejercicio ${cur+1} / ${TOTAL}`;
+  document.getElementById('pb').style.width=((cur/TOTAL)*100)+'%';
+  document.getElementById('qbox').style.display='none';
+  document.getElementById('btnNext').style.display='none';
+  document.getElementById('cdw').style.display='none';
+  setBanner('👀 OBSERVA LAS IMÁGENES','b-look');
+
+  const row=document.getElementById('row');
+  row.innerHTML='';
+
+  r.opts.forEach((concept,i)=>{
+    const card=document.createElement('div');
+    card.className='vc';
+    card.dataset.word=concept.word;
+
+    const face=document.createElement('div');face.className='vface';
+    const em=document.createElement('div');em.className='em';em.innerHTML=concept.svg;
+    const wl=document.createElement('div');wl.className='wl';wl.textContent=concept.word.toUpperCase();
+    face.append(em,wl);
+    card.appendChild(face);
+    card.addEventListener('click',()=>handlePick(card,r));
+    row.appendChild(card);
+
+    card.style.opacity='0';
+    card.style.transition='opacity .4s ease,transform .4s ease';
+    card.style.transform='scale(0.6) translateY(18px)';
+    setTimeout(()=>{card.style.opacity='1';card.style.transform='scale(1) translateY(0)';sndIn();},i*200);
+  });
+
+  setTimeout(startCountdown,r.opts.length*200+600);
+}
+
+/* ─── COUNTDOWN ─── */
+function startCountdown(){
+  const wrap=document.getElementById('cdw'),num=document.getElementById('cdnum');
+  document.getElementById('cdlbl').textContent='Se mezclan en…';
+  wrap.style.display='block';
+  let t=4;num.textContent=t;sndTick();
+  const iv=setInterval(()=>{
+    t--;
+    if(t>0){num.textContent=t;num.style.animation='none';requestAnimationFrame(()=>num.style.animation='cPop .4s ease');sndTick();}
+    else{clearInterval(iv);wrap.style.display='none';doShuffle();}
+  },1000);
+}
+
+/* ─── SHUFFLE ─── */
+function doShuffle(){
+  setBanner('🔀 ¡SE ESTÁN MEZCLANDO!','b-mix');
+  const row=document.getElementById('row');
+  let cards=[...row.children];let swaps=0;const MAX=6;
+  function oneSwap(){
+    if(swaps>=MAX){afterShuffle();return;}
+    swaps++;sndMix();
+    const N=cards.length;
+    let a=0|Math.random()*N,b;
+    do{b=0|Math.random()*N;}while(b===a);
+    const ca=cards[a],cb=cards[b];
+    const dx=cb.getBoundingClientRect().left-ca.getBoundingClientRect().left;
+    ca.style.transition='transform .32s cubic-bezier(.34,1.3,.64,1)';
+    cb.style.transition='transform .32s cubic-bezier(.34,1.3,.64,1)';
+    ca.style.transform=`translateX(${dx}px)`;
+    cb.style.transform=`translateX(${-dx}px)`;
+    setTimeout(()=>{
+      ca.style.transition='none';cb.style.transition='none';
+      ca.style.transform='';cb.style.transform='';
+      const nA=ca.nextSibling;
+      if(nA===cb){row.insertBefore(cb,ca);}
+      else{const nB=cb.nextSibling;row.insertBefore(ca,nB||null);row.insertBefore(cb,nA||null);}
+      [cards[a],cards[b]]=[cards[b],cards[a]];
+      setTimeout(oneSwap,200);
+    },360);
+  }
+  oneSwap();
+}
+
+/* ─── COVER with ROUND POKÉBALLS ─── */
+/*
+   Strategy: pokeballs are siblings of .vc inside #row.
+   #row has position:relative but NO overflow:hidden.
+   Each ball is position:absolute, perfectly centered
+   over its card using offsetLeft/offsetTop of the card
+   relative to #row.
+   border-radius:50% + overflow:hidden = perfect circle always.
+*/
+function afterShuffle(){
+  setBanner('🎱 ¡SE ESTÁN CUBRIENDO!','b-cover');
+  sndCover();
+
+  const row=document.getElementById('row');
+  const cards=[...row.querySelectorAll('.vc')];
+
+  // Remove any old balls
+  row.querySelectorAll('.pball').forEach(b=>b.remove());
+
+  cards.forEach((card,i)=>{
+    setTimeout(()=>{
+      // Card dimensions & position relative to #row
+      const cw=card.offsetWidth;
+      const ch=card.offsetHeight;
+      // Make ball slightly larger than the card diagonal so it covers fully
+      const diameter=Math.ceil(Math.sqrt(cw*cw+ch*ch))*1.02;
+      // Center of card relative to row
+      const cx=card.offsetLeft + cw/2;
+      const cy=card.offsetTop  + ch/2;
+
+      const ball=document.createElement('div');
+      ball.className='pball';
+      ball.innerHTML=BALL_SVG;
+
+      // Size
+      ball.style.width =diameter+'px';
+      ball.style.height=diameter+'px';
+      // Center ball over card
+      ball.style.left=(cx - diameter/2)+'px';
+      ball.style.top =(cy - diameter/2)+'px';
+      // Make it clickable — passes click to card below
+      ball.style.pointerEvents='auto';
+      ball.style.cursor='pointer';
+      ball.addEventListener('click',()=>handlePick(card,rounds[cur]));
+
+      row.appendChild(ball);
+
+      // Trigger enter animation next frame
+      requestAnimationFrame(()=>{
+        requestAnimationFrame(()=>ball.classList.add('entering'));
+      });
+
+    },i*300);
+  });
+
+  const done=(cards.length-1)*300+600;
+  setTimeout(askQuestion,done);
+}
+
+/* ─── ASK QUESTION ─── */
+function askQuestion(){
+  phase='pick';
+  const r=rounds[cur];
+  setBanner('❓ ¡ELIGE LA CORRECTA!','b-pick');
+  const q=document.getElementById('qbox');
+  q.innerHTML=`👉 Where is the <span class="hl">${r.target.word.toUpperCase()}</span>? 🎯`;
+  q.style.display='block';
+  document.querySelectorAll('.vc').forEach(c=>c.classList.add('clickable'));
+}
+
+/* ─── HANDLE PICK ─── */
+function handlePick(card,r){
+  if(answered||phase!=='pick')return;
+  answered=true;
+  document.querySelectorAll('.vc').forEach(c=>c.classList.remove('clickable'));
+
+  const isOk=card.dataset.word===r.target.word;
+  results.push({word:r.target.word,label:r.target.label,ok:isOk});
+
+  // Fly all balls away
+  document.getElementById('row').querySelectorAll('.pball').forEach((b,i)=>{
+    setTimeout(()=>{
+      b.classList.remove('entering');
+      b.classList.add('exiting');
+      b.style.pointerEvents='none';
+    },i*180);
+  });
+
+  setTimeout(()=>{
+    if(isOk){
+      card.classList.add('is-correct');
+      sndOk();showToast('✅ Excellent! Correct!','tok');
+    } else {
+      card.classList.add('is-wrong');
+      document.querySelectorAll('.vc').forEach(c=>{
+        if(c.dataset.word===r.target.word)c.classList.add('is-correct');
+      });
+      sndFail();showToast('❌ Not quite! Keep going!','towrong');
+    }
+  },300);
+
+  setTimeout(()=>{
+    const btn=document.getElementById('btnNext');
+    btn.textContent=cur<TOTAL-1?'SIGUIENTE ▶':'📋 VER REPORTE';
+    btn.style.display='inline-block';
+  },1000);
+}
+
+/* ─── NEXT ROUND ─── */
+function nextRound(){
+  cur++;
+  document.getElementById('row').querySelectorAll('.pball').forEach(b=>b.remove());
+  if(cur>=TOTAL){
+    document.getElementById('pw').style.display='none';
+    document.getElementById('rlbl').textContent='';
+    showSlide('name');
+    setTimeout(()=>document.getElementById('nameInput').focus(),400);
+    return;
+  }
+  showSlide('game');renderRound();
+}
+
+/* ─── NAME ─── */
+function submitName(){
+  studentName=document.getElementById('nameInput').value.trim()||'Estudiante';
+  showResults();
+}
+
+/* ─── RESULTS ─── */
+function showResults(){
+  const correct=results.filter(r=>r.ok).length;
+  const pct=Math.round((correct/TOTAL)*100);
+  const s10=(correct/TOTAL)*10;const pass=s10>=6;
+  const fecha=new Date().toLocaleDateString('es-MX',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  document.getElementById('r-student').textContent=`👤 Alumno/a: ${studentName}`;
+  document.getElementById('r-fecha').textContent=`📅 Fecha: ${fecha}`;
+  document.getElementById('ph-fecha').textContent=`${studentName} · ${fecha}`;
+  document.getElementById('rpct').textContent=pct+'%';
+  document.getElementById('rpct').className='rpct '+(pass?'pass':'fail');
+
+  let emoji,msg;
+  if(pct===100){emoji='🏆⭐🎉';msg='¡PERFECTO! ¡Eres Maestro Pokémon!';}
+  else if(pct>=80){emoji='😄🌟';msg='¡Muy bien! ¡Casi Maestro Pokémon!';}
+  else if(pct>=60){emoji='😊👍';msg='¡Bien hecho! ¡Sigue practicando!';}
+  else{emoji='💪🐣';msg='¡No te rindas! ¡Inténtalo de nuevo!';}
+
+  document.getElementById('remoji').textContent=emoji;
+  document.getElementById('rmsg').textContent=msg;
+  document.getElementById('rbox').innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center;">
+      <div>✅ Correctas<br><span style="font-size:1.5rem;color:var(--ok)">${correct}/${TOTAL}</span></div>
+      <div>📊 Calificación<br><span style="font-size:1.5rem;color:var(--yellow)">${s10.toFixed(1)}/10</span></div>
+      <div>🎯 Logro<br><span style="font-size:1.5rem;color:${pass?'#a5d6a7':'#ef9a9a'}">${pct}%</span></div>
+    </div>
+    <div style="margin-top:12px;">
+      ${pass?'🎓 <span style="color:var(--yellow)">¡APROBADO! — PASSED! 🎉</span>':'📚 <span style="color:#ef9a9a">¡Sigue estudiando! — Keep studying!</span>'}
+    </div>`;
+
+  const tbody=document.getElementById('stbody');tbody.innerHTML='';
+  results.forEach((res,i)=>{
+    const tr=document.createElement('tr');tr.className=res.ok?'ok-row':'bad-row';
+    tr.innerHTML=`<td>${i+1}</td>
+      <td><strong>${res.word.toUpperCase()}</strong><br>
+        <span style="font-size:.78rem;color:#777;font-weight:600;">${res.label}</span></td>
+      <td>${res.ok?'Correcto ✅':'Incorrecto ❌'}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  if(pass)sndWin();else sndFail();
+  showSlide('results');
+}
+
+/* ─── HELPERS ─── */
+function setBanner(t,c){const b=document.getElementById('banner');b.textContent=t;b.className='banner '+c;}
+function showToast(msg,cls){
+  const t=document.getElementById('toast');t.textContent=msg;t.className=cls;
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);
+}
+</script>
+</body>
+</html>
